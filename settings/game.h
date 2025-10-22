@@ -5,7 +5,7 @@
 #ifndef CPROJECT_GAME_H
 #define CPROJECT_GAME_H
 
-#include "../entities/cell.h"
+#include "../entities/cellEntity.h"
 
 void launcher();
 

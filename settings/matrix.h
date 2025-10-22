@@ -5,7 +5,7 @@
 #ifndef CPROJECT_MATRIX_H
 #define CPROJECT_MATRIX_H
 
-#include "../entities/cell.h"
+#include "../entities/cellEntity.h"
 
 void init(Cell **labyrinth, int length, int width);
 

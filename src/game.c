@@ -7,17 +7,17 @@
 
 #include "game.h"
 #include "matrix.h"
-#include "cell.h"
+#include "cellEntity.h"
+#include "gameEntity.h"
+#include "sdl_display.h"
 
-void launcher()
-{
+void launcher() {
     char choice;
-    int game = 1;
+    int is_playing = 1;
     int length, width;
     Cell **labyrinth = NULL;
 
-    do
-    {
+    do {
         printf(
             "What do you want to do?\n-> 1: Create a labyrinth\n-> 2: Load a labyrinth\n-> 3: Play\n-> 4: Contact the developper\n-> ~: Exit\n");
         scanf(" %c", &choice);
@@ -43,9 +43,9 @@ void launcher()
             // TODO Contacter le créateur
             break;
         default:
-            game = 0;
+            is_playing = 0;
         }
-    } while (game == 1);
+    } while (is_playing == 1);
 
     if (labyrinth != NULL)
         free_lab(labyrinth, length);
@@ -81,7 +81,15 @@ void free_lab(Cell **labyrinth, int length)
 
 void play(Cell **labyrinth, int length, int width)
 {
+    int sdl_initialized = 0;
+    Game game = {
+        .window = NULL,
+        .renderer = NULL,
+    };
+
     display(labyrinth, length, width);
+    init_sdl(&game);
+
     // int win = 0;
     // while (win == 0) {
     //     win = 1;
