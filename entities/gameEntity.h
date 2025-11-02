@@ -14,6 +14,7 @@ typedef struct Game {
     Cell **labyrinth;
     SDL_Window *window;
     SDL_Renderer *renderer;
+    int finished;
 } Game;
 
 #endif //CPROJECT_GAME_ENTITY_H

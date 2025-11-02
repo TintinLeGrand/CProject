@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <SDL2/SDL_events.h>
 
 #include "game.h"
 #include "matrix.h"
@@ -82,19 +83,28 @@ void free_lab(Cell **labyrinth, int length)
 void play(Cell **labyrinth, int length, int width)
 {
     int sdl_initialized = 0;
+    SDL_Event event;
     Game game = {
         .window = NULL,
         .renderer = NULL,
+        .finished = 0,
     };
 
     display(labyrinth, length, width);
     init_sdl(&game);
 
+    while (game.finished != 1) {
+        if (event.type == SDL_KEYDOWN) {
+            printf("touche pressée\n");
+        }
+    }
+
+    printf("Finished!\n");
+
     // int win = 0;
     // while (win == 0) {
     //     win = 1;
     // }
-    // printf("Finished!\n");
 }
 
 void contact()
