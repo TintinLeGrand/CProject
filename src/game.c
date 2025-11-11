@@ -11,6 +11,7 @@
 #include "matrix.h"
 #include "cellEntity.h"
 #include "gameEntity.h"
+#include "fireworks.h"
 #include "sdl_display.h"
 
 void launcher() {
@@ -93,28 +94,68 @@ void play(Cell **labyrinth, int length, int width)
         .finished = 0,
     };
 
-    display(labyrinth, length, width);
+    // Trouver la position initiale du joueur
+    int player_i = -1, player_j = -1;
+    for (int i = 0; i < length; i++) {
+        for (int j = 0; j < width; j++) {
+            if (labyrinth[i][j].cell_content == PLAYER) {
+                player_i = i;
+                player_j = j;
+                break;
+            }
+        }
+        if (player_i != -1) break;
+    }
+
     init_sdl(&game);
+    int game_won = 0;
 
     while (game.finished != 1) {
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_QUIT) {
                 game.finished = 1;
             } else if (event.type == SDL_KEYDOWN) {
-                printf("touche pressée: %d\n", event.key.keysym.sym);
-                if (event.key.keysym.sym == SDLK_ESCAPE) {
-                    game.finished = 1;
+                int next_i = player_i;
+                int next_j = player_j;
+
+                switch(event.key.keysym.sym) {
+                    case SDLK_z: // Z
+                        next_i--;
+                        break;
+                    case SDLK_s: // S
+                        next_i++;
+                        break;
+                    case SDLK_q: // Q
+                        next_j--;
+                        break;
+                    case SDLK_d: // D
+                        next_j++;
+                        break;
+                    case SDLK_ESCAPE:
+                        game.finished = 1;
+                        break;
+                }
+
+                if (next_i >= 0 && next_i < length && next_j >= 0 && next_j < width && labyrinth[next_i][next_j].cell_content != WALL) {
+                    if (labyrinth[next_i][next_j].cell_content == EXIT) {
+                        game_won = 1;
+                        game.finished = 1;
+                    }
+
+                    labyrinth[player_i][player_j].cell_content = VOID;
+                    player_i = next_i;
+                    player_j = next_j;
+                    labyrinth[player_i][player_j].cell_content = PLAYER;
                 }
             }
         }
 
-        // Rendu simple
-        SDL_SetRenderDrawColor(game.renderer, 0, 0, 0, 255);
-        SDL_RenderClear(game.renderer);
-        SDL_RenderPresent(game.renderer);
+        draw_game(&game, labyrinth, length, width);
     }
 
-    printf("Finished!\n");
+    if (game_won) {
+        show_fireworks(&game, labyrinth, length, width);
+    }
 
     // Nettoyage SDL
     SDL_DestroyRenderer(game.renderer);

@@ -7,6 +7,8 @@
 #include <stdlib.h>
 
 #include "sdl_display.h"
+#include "cellEntity.h"
+
 
 #define CELL_SIZE 30
 #define WINDOW_PADDING 50
@@ -42,3 +44,34 @@ void init_sdl(Game *game) {
         exit(EXIT_FAILURE);
     }
 }
+
+void draw_game(Game* game, Cell** labyrinth, int length, int width) {
+    SDL_SetRenderDrawColor(game->renderer, 0, 0, 0, 255);
+    SDL_RenderClear(game->renderer);
+
+    for (int i = 0; i < length; i++) {
+        for (int j = 0; j < width; j++) {
+            SDL_Rect rect = { j * CELL_SIZE + WINDOW_PADDING, i * CELL_SIZE + WINDOW_PADDING, CELL_SIZE, CELL_SIZE };
+            switch (labyrinth[i][j].cell_content) {
+                case WALL:
+                    SDL_SetRenderDrawColor(game->renderer, 128, 128, 128, 255); // Gray
+                    break;
+                case PLAYER:
+                    SDL_SetRenderDrawColor(game->renderer, 0, 0, 255, 255); // Blue
+                    break;
+                case EXIT:
+                    SDL_SetRenderDrawColor(game->renderer, 255, 0, 0, 255); // Red
+                    break;
+                case VOID:
+                default:
+                    SDL_SetRenderDrawColor(game->renderer, 255, 255, 255, 255); // White
+                    break;
+            }
+            SDL_RenderFillRect(game->renderer, &rect);
+        }
+    }
+    SDL_RenderPresent(game->renderer);
+}
+
+
+
