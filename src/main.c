@@ -1,12 +1,24 @@
 #include <stdlib.h>
+#include <stdio.h>
 #include <time.h>
 
 #include "game.h"
 
 int main(void) {
+    printf("=== DEBUT DU PROGRAMME ===\n");
+    fflush(stdout);
+
     srand(time(NULL));
+    printf("Random initialisé\n");
+    fflush(stdout);
+
+    printf("Appel de launcher()...\n");
+    fflush(stdout);
 
     launcher();
+
+    printf("Fin de launcher(), retour du main\n");
+    fflush(stdout);
 
 
     // printf("\nVeuillez choisir un pseudo : ");

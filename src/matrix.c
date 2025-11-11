@@ -15,13 +15,13 @@ int vectors[4][2] = {
     {2, 0}
 };
 
-void init(Cell **labyrinth, int length, int width) {
+void init(Cell **labyrinth, int height, int width) {
     // Fill with walls, a player and an exit
-    for (int row = 0; row < length; row++) {
+    for (int row = 0; row < height; row++) {
         for (int col = 0; col < width; col++) {
             labyrinth[row][col].cell_content = (row == 0 && col == 1)
                                                    ? PLAYER
-                                                   : (row == length - 1 && col == (width -1) - 1)
+                                                   : (row == height - 1 && col == (width -1) - 1)
                                                          ? EXIT
                                                          : WALL;
         }
@@ -29,7 +29,7 @@ void init(Cell **labyrinth, int length, int width) {
     }
 
     // Draw the void cells with unique ID
-    for (int row = 1; row < length; row += 2) {
+    for (int row = 1; row < height; row += 2) {
         for (int col = 1; col < width; col += 2) {
             labyrinth[row][col].cell_content = VOID;
         }
@@ -37,8 +37,8 @@ void init(Cell **labyrinth, int length, int width) {
 
     // Break walls while it remains IDs
     int col = 1 + (rand() % ((width - 2) / 2)) * 2;
-    int row = 1 + (rand() % ((length - 2) / 2)) * 2;
-    destroy(labyrinth, col, row, width - 1, length - 1);
+    int row = 1 + (rand() % ((height - 2) / 2)) * 2;
+    destroy(labyrinth, col, row, width - 1, height - 1);
 }
 
 void set_void(Cell *cell) {
@@ -71,8 +71,8 @@ void destroy(Cell **labyrinth, int col, int row, int last_col, int last_row) {
     }
 }
 
-void display(Cell **labyrinth, int length, int width) {
-    for (int row = 0; row < length; row++) {
+void display(Cell **labyrinth, int height, int width) {
+    for (int row = 0; row < height; row++) {
         for (int col = 0; col < width; col++) {
             printf("%c", labyrinth[row][col].cell_content);
         }

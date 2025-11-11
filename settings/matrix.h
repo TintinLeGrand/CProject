@@ -5,11 +5,11 @@
 #ifndef CPROJECT_MATRIX_H
 #define CPROJECT_MATRIX_H
 
-#include "../entities/cell.h"
+#include "../entities/cellEntity.h"
 
-void init(Cell **labyrinth, int length, int width);
+void init(Cell **labyrinth, int height, int width);
 
-void display(Cell **labyrinth, int length, int width);
+void display(Cell **labyrinth, int height, int width);
 
 void destroy(Cell **labyrinth, int col, int row, int last_col, int last_row);
 
