@@ -5,9 +5,9 @@
 #ifndef CPROJECT_SDL_DISPLAY_H
 #define CPROJECT_SDL_DISPLAY_H
 
-#include "cellEntity.h"
-#include "gameEntity.h"
+#include "../entities/cellEntity.h"
+#include "../entities/gameEntity.h"
 
-// TODO
+void init_sdl(Game *game);
 
 #endif //CPROJECT_SDL_DISPLAY_H

@@ -14,8 +14,8 @@ LINUX_LDFLAGS = -lm `sdl2-config --libs`
 WIN_TARGET = $(BIN_DIR)/labyrinth.exe
 WIN_OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/win/%.o,$(SOURCES))
 SDL_PATH = C:/dev/SDL2/x86_64-w64-mingw32
-WIN_CFLAGS = -Wall -g -Isettings -Ientities -I"$(SDL_PATH)/include"
-WIN_LDFLAGS = -L"$(SDL_PATH)/lib" -lmingw32 -lSDL2main -lSDL2 -lm
+WIN_CFLAGS = -Wall -g -Isettings -Ientities -I"$(SDL_PATH)/include/SDL2" -Dmain=SDL_main
+WIN_LDFLAGS = -L"$(SDL_PATH)/lib" -lmingw32 -lSDL2main -lSDL2
 
 .PHONY: all win clean rebuild run
 
@@ -39,22 +39,23 @@ $(BUILD_DIR)/win/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)/win
 
 # Création des répertoires
 $(BIN_DIR):
-	if not exist $(subst /,\,$(BIN_DIR)) mkdir $(subst /,\,$(BIN_DIR))
+	@if not exist bin mkdir bin
 
 $(BUILD_DIR)/linux:
-	mkdir -p $(BUILD_DIR)/linux
+	@if not exist build mkdir build
+	@if not exist build\linux mkdir build\linux
 
 $(BUILD_DIR)/win:
-	if not exist $(subst /,\,$(BUILD_DIR)) mkdir $(subst /,\,$(BUILD_DIR))
-	if not exist $(subst /,\,$(BUILD_DIR))\win mkdir $(subst /,\,$(BUILD_DIR))\win
+	@if not exist build mkdir build
+	@if not exist build\win mkdir build\win
 
 clean:
 	@echo "Nettoyage des fichiers de build..."
-	@if exist $(subst /,\,$(BUILD_DIR)) rd /s /q $(subst /,\,$(BUILD_DIR))
-	@if exist $(subst /,\,$(BIN_DIR)) rd /s /q $(subst /,\,$(BIN_DIR))
+	@if exist build rd /s /q build >nul 2>&1
+	@if exist bin\labyrinth.exe del /q bin\labyrinth.exe >nul 2>&1
 	@echo "Nettoyage effectue."
 
 rebuild: clean all
 
 run: win
-	bin\labyrinth.exe
+	.\bin\labyrinth.exe
