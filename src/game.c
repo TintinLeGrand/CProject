@@ -19,7 +19,7 @@ void launcher() {
     fflush(stdout);
     char choice;
     int is_playing = 1;
-    int length, width;
+    int height, width;
     Cell **labyrinth = NULL;
 
     do {
@@ -31,19 +31,16 @@ void launcher() {
         {
         case '1':
             if (labyrinth != NULL)
-                free_lab(labyrinth, length);
-            open_lab(&labyrinth, &length, &width);
-            init(labyrinth, length, width);
-            display(labyrinth, length, width);
+            display(labyrinth, height, width);
             break;
         case '2':
             // TODO Charger un labyrinthe
             break;
         case '3':
             if (labyrinth == NULL)
-                open_lab(&labyrinth, &length, &width);
-            init(labyrinth, length, width);
-            play(labyrinth, length, width);
+                open_lab(&labyrinth, &height, &width);
+            init(labyrinth, height, width);
+            play(labyrinth, height, width);
             break;
         case '4':
             // TODO Contacter le créateur
@@ -85,7 +82,7 @@ void free_lab(Cell **labyrinth, int height)
     free(labyrinth);
 }
 
-void play(Cell **labyrinth, int length, int width)
+void play(Cell **labyrinth, int height, int width)
 {
     SDL_Event event;
     Game game = {
@@ -96,7 +93,7 @@ void play(Cell **labyrinth, int length, int width)
 
     // Trouver la position initiale du joueur
     int player_i = -1, player_j = -1;
-    for (int i = 0; i < length; i++) {
+    for (int i = 0; i < height; i++) {
         for (int j = 0; j < width; j++) {
             if (labyrinth[i][j].cell_content == PLAYER) {
                 player_i = i;
@@ -136,7 +133,7 @@ void play(Cell **labyrinth, int length, int width)
                         break;
                 }
 
-                if (next_i >= 0 && next_i < length && next_j >= 0 && next_j < width && labyrinth[next_i][next_j].cell_content != WALL) {
+                if (next_i >= 0 && next_i < height && next_j >= 0 && next_j < width && labyrinth[next_i][next_j].cell_content != WALL) {
                     if (labyrinth[next_i][next_j].cell_content == EXIT) {
                         game_won = 1;
                         game.finished = 1;
@@ -150,11 +147,11 @@ void play(Cell **labyrinth, int length, int width)
             }
         }
 
-        draw_game(&game, labyrinth, length, width);
+        draw_game(&game, labyrinth, height, width);
     }
 
     if (game_won) {
-        show_fireworks(&game, labyrinth, length, width);
+        show_fireworks(&game, labyrinth, height, width);
     }
 
     // Nettoyage SDL
