@@ -1,40 +1,60 @@
 CC = gcc
-CFLAGS = -Wall -g -Isettings -Ientities `sdl2-config --cflags`
-LDFLAGS = -lm `sdl2-config --libs`
-
 SRC_DIR = src
 BUILD_DIR = build
 BIN_DIR = bin
+SOURCES = $(wildcard $(SRC_DIR)/*.c)
 
-TARGET = $(BIN_DIR)/labyrinth
+# Configuration pour Linux (par défaut)
+LINUX_TARGET = $(BIN_DIR)/labyrinth
+LINUX_OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/linux/%.o,$(SOURCES))
+LINUX_CFLAGS = -Wall -g -Isettings -Ientities
+LINUX_LDFLAGS = -lm `sdl2-config --libs`
 
-SOURCES = $(SRC_DIR)/main.c $(SRC_DIR)/game.c $(SRC_DIR)/matrix.c $(SRC_DIR)/actions.c $(SRC_DIR)/sdl_display.c
-OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
+# Configuration pour Windows
+WIN_TARGET = $(BIN_DIR)/labyrinth.exe
+WIN_OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/win/%.o,$(SOURCES))
+SDL_PATH = C:/dev/SDL2/x86_64-w64-mingw32
+WIN_CFLAGS = -Wall -g -Isettings -Ientities -I"$(SDL_PATH)/include"
+WIN_LDFLAGS = -L"$(SDL_PATH)/lib" -lmingw32 -lSDL2main -lSDL2 -lm
 
-all: $(TARGET)
+.PHONY: all win clean rebuild run
 
-production: CFLAGS += -O3 -DNDEBUG
-production: LDFLAGS += -s
-production: clean $(TARGET)
+all: $(LINUX_TARGET)
 
-$(TARGET): $(OBJECTS) | $(BIN_DIR)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+win: $(WIN_TARGET)
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
+# Règles de compilation pour Linux
+$(LINUX_TARGET): $(LINUX_OBJECTS) | $(BIN_DIR)
+	$(CC) $(LINUX_CFLAGS) -o $@ $^ $(LINUX_LDFLAGS)
 
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
+$(BUILD_DIR)/linux/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)/linux
+	$(CC) $(LINUX_CFLAGS) -c $< -o $@
 
+# Règles de compilation pour Windows
+$(WIN_TARGET): $(WIN_OBJECTS) | $(BIN_DIR)
+	$(CC) $(WIN_CFLAGS) -o $@ $^ $(WIN_LDFLAGS)
+
+$(BUILD_DIR)/win/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)/win
+	$(CC) $(WIN_CFLAGS) -c $< -o $@
+
+# Création des répertoires
 $(BIN_DIR):
-	mkdir -p $(BIN_DIR)
+	if not exist $(subst /,\,$(BIN_DIR)) mkdir $(subst /,\,$(BIN_DIR))
+
+$(BUILD_DIR)/linux:
+	mkdir -p $(BUILD_DIR)/linux
+
+$(BUILD_DIR)/win:
+	if not exist $(subst /,\,$(BUILD_DIR)) mkdir $(subst /,\,$(BUILD_DIR))
+	if not exist $(subst /,\,$(BUILD_DIR))\win mkdir $(subst /,\,$(BUILD_DIR))\win
 
 clean:
-	rm -rf $(BUILD_DIR)/* $(BIN_DIR)/*
+	@echo "Nettoyage des fichiers de build..."
+	@if exist $(subst /,\,$(BUILD_DIR)) rd /s /q $(subst /,\,$(BUILD_DIR))
+	@if exist $(subst /,\,$(BIN_DIR)) rd /s /q $(subst /,\,$(BIN_DIR))
+	@echo "Nettoyage effectue."
 
 rebuild: clean all
 
-run: $(TARGET)
-	./$(TARGET)
-
-.PHONY: all clean rebuild run
+run: win
+	bin\labyrinth.exe
