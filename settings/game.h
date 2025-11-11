@@ -9,13 +9,13 @@
 
 void launcher();
 
-void open_lab(Cell ***labyrinth, int *length, int *width);
+void open_lab(Cell ***labyrinth, int *height, int *width);
 
-void free_lab(Cell **labyrinth, int length);
+void free_lab(Cell **labyrinth, int height);
 
 void load();
 
-void play(Cell **labyrinth, int length, int width);
+void play(Cell **labyrinth, int height, int width);
 
 void contact();
 

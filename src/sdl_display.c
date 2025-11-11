@@ -45,11 +45,11 @@ void init_sdl(Game *game) {
     }
 }
 
-void draw_game(Game* game, Cell** labyrinth, int length, int width) {
+void draw_game(Game* game, Cell** labyrinth, int height, int width) {
     SDL_SetRenderDrawColor(game->renderer, 0, 0, 0, 255);
     SDL_RenderClear(game->renderer);
 
-    for (int i = 0; i < length; i++) {
+    for (int i = 0; i < height; i++) {
         for (int j = 0; j < width; j++) {
             SDL_Rect rect = { j * CELL_SIZE + WINDOW_PADDING, i * CELL_SIZE + WINDOW_PADDING, CELL_SIZE, CELL_SIZE };
             switch (labyrinth[i][j].cell_content) {

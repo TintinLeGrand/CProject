@@ -9,6 +9,6 @@
 #include "../entities/gameEntity.h"
 
 void init_sdl(Game *game);
-void draw_game(Game* game, Cell** labyrinth, int length, int width);
+void draw_game(Game* game, Cell** labyrinth, int height, int width);
 
 #endif //CPROJECT_SDL_DISPLAY_H

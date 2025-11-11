@@ -54,21 +54,21 @@ void launcher() {
     } while (is_playing == 1);
 
     if (labyrinth != NULL)
-        free_lab(labyrinth, length);
+        free_lab(labyrinth, height);
 }
 
-void open_lab(Cell ***labyrinth, int *length, int *width)
+void open_lab(Cell ***labyrinth, int *height, int *width)
 {
     printf("Please type the labyrinth's height: ");
-    scanf("%d", length);
+    scanf("%d", height);
     printf("Please type the labyrinth's width: ");
     scanf("%d", width);
 
-    *labyrinth = malloc(*length * sizeof(Cell *));
+    *labyrinth = malloc(*height * sizeof(Cell *));
     if (*labyrinth == NULL)
         exit(EXIT_FAILURE);
 
-    for (int i = 0; i < *length; i++)
+    for (int i = 0; i < *height; i++)
     {
         (*labyrinth)[i] = malloc(*width * sizeof(Cell));
         if ((*labyrinth)[i] == NULL)
@@ -76,9 +76,9 @@ void open_lab(Cell ***labyrinth, int *length, int *width)
     }
 }
 
-void free_lab(Cell **labyrinth, int length)
+void free_lab(Cell **labyrinth, int height)
 {
-    for (int i = 0; i < length; i++)
+    for (int i = 0; i < height; i++)
     {
         free(labyrinth[i]);
     }

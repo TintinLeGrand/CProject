@@ -16,7 +16,7 @@ typedef struct {
     int lifetime;
 } Particle;
 
-void show_fireworks(Game *game, Cell **labyrinth, int length, int width) {
+void show_fireworks(Game *game, Cell **labyrinth, int height, int width) {
     const int num_particles = 300;
     Particle particles[num_particles];
     srand(time(NULL));
@@ -35,7 +35,7 @@ void show_fireworks(Game *game, Cell **labyrinth, int length, int width) {
     }
 
     for (int frame = 0; frame < 180; frame++) {
-        draw_game(game, labyrinth, length, width);
+        draw_game(game, labyrinth, height, width);
 
         for (int i = 0; i < num_particles; i++) {
             if (particles[i].lifetime > 0) {
