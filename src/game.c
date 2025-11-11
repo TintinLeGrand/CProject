@@ -4,7 +4,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <SDL2/SDL_events.h>
+#include <SDL.h>
+#include <SDL_events.h>
 
 #include "game.h"
 #include "matrix.h"
@@ -13,6 +14,8 @@
 #include "sdl_display.h"
 
 void launcher() {
+    printf("Launcher started!\n");
+    fflush(stdout);
     char choice;
     int is_playing = 1;
     int length, width;
@@ -21,6 +24,7 @@ void launcher() {
     do {
         printf(
             "What do you want to do?\n-> 1: Create a labyrinth\n-> 2: Load a labyrinth\n-> 3: Play\n-> 4: Contact the developper\n-> ~: Exit\n");
+        fflush(stdout);
         scanf(" %c", &choice);
         switch (choice)
         {
@@ -82,7 +86,6 @@ void free_lab(Cell **labyrinth, int length)
 
 void play(Cell **labyrinth, int length, int width)
 {
-    int sdl_initialized = 0;
     SDL_Event event;
     Game game = {
         .window = NULL,
@@ -94,17 +97,29 @@ void play(Cell **labyrinth, int length, int width)
     init_sdl(&game);
 
     while (game.finished != 1) {
-        if (event.type == SDL_KEYDOWN) {
-            printf("touche pressée\n");
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) {
+                game.finished = 1;
+            } else if (event.type == SDL_KEYDOWN) {
+                printf("touche pressée: %d\n", event.key.keysym.sym);
+                if (event.key.keysym.sym == SDLK_ESCAPE) {
+                    game.finished = 1;
+                }
+            }
         }
+
+        // Rendu simple
+        SDL_SetRenderDrawColor(game.renderer, 0, 0, 0, 255);
+        SDL_RenderClear(game.renderer);
+        SDL_RenderPresent(game.renderer);
     }
 
     printf("Finished!\n");
 
-    // int win = 0;
-    // while (win == 0) {
-    //     win = 1;
-    // }
+    // Nettoyage SDL
+    SDL_DestroyRenderer(game.renderer);
+    SDL_DestroyWindow(game.window);
+    SDL_Quit();
 }
 
 void contact()

@@ -5,8 +5,9 @@
 #ifndef CPROJECT_GAME_ENTITY_H
 #define CPROJECT_GAME_ENTITY_H
 
-#include <SDL2/SDL_render.h>
-#include <SDL2/SDL_video.h>
+#include <SDL.h>
+#include <SDL_render.h>
+#include <SDL_video.h>
 
 #include "cellEntity.h"
 
