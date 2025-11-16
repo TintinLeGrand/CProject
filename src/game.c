@@ -143,7 +143,6 @@ void play(Cell **labyrinth, int length, int width)
 
         printf("\n=== LABYRINTH ===\n");
         printf("Position: (%d, %d)\n", player_pos.x, player_pos.y);
-        printf("W = Up, S = Down, A = Left, D = Right, X = Quit\n\n");
         display(labyrinth, length, width);
     }
 
