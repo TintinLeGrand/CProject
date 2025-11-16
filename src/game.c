@@ -4,8 +4,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef _WIN32
 #include <conio.h> // Pour kbhit() et getch() sur Windows
-#ifdef __linux__
+#else
 #include <termios.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -17,44 +18,6 @@
 #include "gameEntity.h"
 #include "fireworks.h"
 #include "terminal_display.h"
-
-// Fonction pour effacer l'écran de manière multiplateforme
-void clear_screen() {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
-}
-
-// Fonction pour afficher le labyrinthe en terminal
-void display_labyrinth(Cell **labyrinth, int height, int width) {
-    clear_screen();
-    printf("=== LABYRINTH GAME ===\n");
-    printf("Utilisez ZQSD pour vous déplacer, 'x' pour quitter\n\n");
-
-    for (int i = 0; i < height; i++) {
-        for (int j = 0; j < width; j++) {
-            switch (labyrinth[i][j].cell_content) {
-                case WALL:
-                    printf("█");
-                    break;
-                case PLAYER:
-                    printf("@");
-                    break;
-                case EXIT:
-                    printf("E");
-                    break;
-                case VOID:
-                default:
-                    printf(" ");
-                    break;
-            }
-        }
-        printf("\n");
-    }
-    printf("\nLégende: @ = Joueur, E = Sortie, █ = Mur\n");
-}
 void launcher() {
     printf("Launcher started!\n");
     fflush(stdout);
@@ -193,7 +156,7 @@ void play(Cell **labyrinth, int height, int width)
             }
 
             // Déplacer le joueur
-            labyrinth[player_i][player_j].cell_content = VOID;
+            labyrinth[player_i][player_j].cell_content = EMPTY;
             player_i = next_i;
             player_j = next_j;
             labyrinth[player_i][player_j].cell_content = PLAYER;

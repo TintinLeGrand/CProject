@@ -6,7 +6,7 @@
 #define PROJECT_CELL_H
 
 typedef enum cell_content {
-    WALL = '#', VOID = ' ', EXIT = '-', PLAYER = 'o', KEY = '*', CHEST = '+', TRAP = '~'
+    WALL = '#', EMPTY = ' ', EXIT = '-', PLAYER = 'o', KEY = '*', CHEST = '+', TRAP = '~'
 } Cell_Content;
 
 typedef struct cell {

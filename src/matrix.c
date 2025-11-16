@@ -31,7 +31,7 @@ void init(Cell **labyrinth, int height, int width) {
     // Draw the void cells with unique ID
     for (int row = 1; row < height; row += 2) {
         for (int col = 1; col < width; col += 2) {
-            labyrinth[row][col].cell_content = VOID;
+            labyrinth[row][col].cell_content = EMPTY;
         }
     }
 
@@ -43,7 +43,7 @@ void init(Cell **labyrinth, int height, int width) {
 
 void set_void(Cell *cell) {
     cell->visited = 1;
-    cell->cell_content = VOID;
+    cell->cell_content = EMPTY;
 }
 
 void destroy(Cell **labyrinth, int col, int row, int last_col, int last_row) {

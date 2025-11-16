@@ -51,9 +51,17 @@ win: $(WIN_TARGET)
 
 # --- Règles de Compilation ---
 
-# Création des répertoires (commande unique et multiplateforme)
-$(BUILD_DIR)/linux $(BUILD_DIR)/win $(BIN_DIR):
-	@mkdir -p $@
+# Création des répertoires (commande compatible Windows et Linux)
+$(BIN_DIR):
+	@if not exist $(BIN_DIR) mkdir $(BIN_DIR)
+
+$(BUILD_DIR)\linux:
+	@if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+	@if not exist $(BUILD_DIR)\linux mkdir $(BUILD_DIR)\linux
+
+$(BUILD_DIR)\win:
+	@if not exist $(BUILD_DIR) mkdir $(BUILD_DIR)
+	@if not exist $(BUILD_DIR)\win mkdir $(BUILD_DIR)\win
 
 # Cible de linkage pour Linux
 $(LINUX_TARGET): $(LINUX_OBJECTS) | $(BIN_DIR)
@@ -61,7 +69,7 @@ $(LINUX_TARGET): $(LINUX_OBJECTS) | $(BIN_DIR)
 	$(CC) $(LINUX_CFLAGS) -o $@ $^ $(LINUX_LDFLAGS)
 
 # Règle de compilation des objets pour Linux
-$(BUILD_DIR)/linux/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)/linux
+$(BUILD_DIR)/linux/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)\linux
 	@echo "Compilation de $< pour Linux..."
 	$(CC) $(LINUX_CFLAGS) -c $< -o $@
 
@@ -71,31 +79,13 @@ $(WIN_TARGET): $(WIN_OBJECTS) | $(BIN_DIR)
 	$(CC) $(WIN_CFLAGS) -o $@ $^ $(WIN_LDFLAGS)
 
 # Règle de compilation des objets pour Windows
-$(BUILD_DIR)/win/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)/win
+$(BUILD_DIR)/win/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)\win
 	@echo "Compilation de $< pour Windows..."
 	$(CC) $(WIN_CFLAGS) -c $< -o $@
 
 # --- Nettoyage ---
 clean:
 	@echo "Nettoyage des fichiers de build et des exécutables..."
-	@rm -rf $(BUILD_DIR) $(BIN_DIR)
+	@if exist $(BUILD_DIR) rd /s /q $(BUILD_DIR)
+	@if exist $(BIN_DIR) rd /s /q $(BIN_DIR)
 	@echo "Nettoyage effectué."
-$(BIN_DIR):
-	mkdir -p $(BIN_DIR)
-
-$(BUILD_DIR)/linux:
-	mkdir -p $(BUILD_DIR)/linux
-
-$(BUILD_DIR)/win:
-	mkdir -p $(BUILD_DIR)/win
-
-clean:
-	@echo "Nettoyage des fichiers de build..."
-	@if exist build rd /s /q build >nul 2>&1
-	@if exist bin\labyrinth.exe del /q bin\labyrinth.exe >nul 2>&1
-	@echo "Nettoyage effectue."
-
-rebuild: clean all
-
-run: win
-	.\bin\labyrinth.exe

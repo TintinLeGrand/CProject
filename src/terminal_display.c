@@ -34,7 +34,7 @@ void display_labyrinth(Cell **labyrinth, int height, int width) {
                 case EXIT:
                     printf("E");
                     break;
-                case VOID:
+                case EMPTY:
                 default:
                     printf(" ");
                     break;
