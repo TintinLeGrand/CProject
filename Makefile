@@ -18,15 +18,6 @@ production: LDFLAGS += -s
 production: clean $(TARGET)
 
 $(TARGET): $(OBJECTS) | $(BIN_DIR)
-
-// Fonction pour effacer l'écran de manière multiplateforme
-void clear_screen() {
-#ifdef _WIN32
-    system("cls");
-#else
-    system("clear");
-#endif
-}
 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
