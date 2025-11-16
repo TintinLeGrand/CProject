@@ -2,7 +2,7 @@
 // Created by Ethan Le Neindre on 16/10/2025.
 //
 
-#include <SDL.h>
+#include <SDL/SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
 
