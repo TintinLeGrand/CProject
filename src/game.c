@@ -8,6 +8,7 @@
 #include "game.h"
 #include "matrix.h"
 #include "cell.h"
+#include "actions.h"
 
 void launcher()
 {
@@ -31,7 +32,7 @@ void launcher()
             display(labyrinth, length, width);
             break;
         case '2':
-            // TODO Charger un labyrinthe
+            // TODO Load a labyrinth
             break;
         case '3':
             if (labyrinth == NULL)
@@ -40,7 +41,7 @@ void launcher()
             play(labyrinth, length, width);
             break;
         case '4':
-            // TODO Contacter le créateur
+            // TODO Contact the creator
             break;
         default:
             game = 0;
@@ -81,12 +82,56 @@ void free_lab(Cell **labyrinth, int length)
 
 void play(Cell **labyrinth, int length, int width)
 {
+    Position player_pos = find_player(labyrinth, length, width);
+
+    if (player_pos.x == -1 || player_pos.y == -1) {
+        printf("Error: Player not found in the labyrinth!\n");
+        return;
+    }
+
+    int game_running = 1;
+    char input;
+
+    printf("Press 'x' to quit.\n\n");
+
     display(labyrinth, length, width);
-    // int win = 0;
-    // while (win == 0) {
-    //     win = 1;
-    // }
-    // printf("Finished!\n");
+
+    while (game_running) {
+        input = get_input();
+
+        if (input == 'x' || input == 'X') {
+            printf("\nGame quit!\n");
+            break;
+        }
+
+        int move_result = move_player(labyrinth, length, width, &player_pos, input);
+
+        system("cls");
+
+        switch (move_result) {
+            case 0:
+                printf("Invalid move! Try another direction.\n");
+                break;
+            case 1:
+                printf("You move...\n");
+                break;
+            case 2:
+                printf("=== CONGRATULATIONS! ===\n");
+                printf("You reached the exit and won the game!\n");
+                game_running = 0;
+                break;
+        }
+
+        printf("\n=== LABYRINTH ===\n");
+        printf("Position: (%d, %d)\n", player_pos.x, player_pos.y);
+        printf("W = Up, S = Down, A = Left, D = Right, X = Quit\n\n");
+        display(labyrinth, length, width);
+    }
+
+    if (game_running == 0) {
+        printf("\nPress any key to continue...\n");
+        get_input();
+    }
 }
 
 void contact()
