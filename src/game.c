@@ -4,6 +4,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
 
 #include "game.h"
 #include "matrix.h"
@@ -16,6 +18,8 @@ void launcher()
     int game = 1;
     int length, width;
     Cell **labyrinth = NULL;
+    char filename[100];
+    char player_name[50];
 
     do
     {
@@ -30,15 +34,30 @@ void launcher()
             open_lab(&labyrinth, &length, &width);
             init(labyrinth, length, width);
             display(labyrinth, length, width);
+
+            printf("Enter filename to save (without .cfg): ");
+            scanf("%s", filename);
+            printf("Enter player name: ");
+            scanf("%s", player_name);
+            save_labyrinth(labyrinth, length, width, filename, player_name);
             break;
         case '2':
-            // TODO Load a labyrinth
+            if (labyrinth != NULL)
+                free_lab(labyrinth, length);
+            printf("Enter filename to load (without .cfg): ");
+            scanf("%s", filename);
+            if (load_labyrinth(&labyrinth, &length, &width, filename, player_name)) {
+                display(labyrinth, length, width);
+            } else {
+                labyrinth = NULL;
+            }
             break;
         case '3':
-            if (labyrinth == NULL)
-                open_lab(&labyrinth, &length, &width);
-            init(labyrinth, length, width);
-            play(labyrinth, length, width);
+            if (labyrinth == NULL) {
+                printf("No labyrinth available. Create or load one first.\n");
+            } else {
+                play(labyrinth, length, width);
+            }
             break;
         case '4':
             // TODO Contact the creator
@@ -137,4 +156,90 @@ void play(Cell **labyrinth, int length, int width)
 void contact()
 {
     // TODO
+}
+
+void save_labyrinth(Cell **labyrinth, int length, int width, char *filename, char *player_name) {
+    char path[256];
+    sprintf(path, "storage/%s.cfg", filename);
+
+    FILE *file = fopen(path, "w");
+    if (file == NULL) {
+        printf("Error: Cannot create file %s\n", path);
+        return;
+    }
+
+    fprintf(file, "%d %d\n", length, width);
+    fprintf(file, "%s\n", player_name);
+
+    for (int i = 0; i < length; i++) {
+        for (int j = 0; j < width; j++) {
+            fprintf(file, "%c", labyrinth[i][j].cell_content);
+        }
+        fprintf(file, "\n");
+    }
+
+    fclose(file);
+    printf("Labyrinth saved successfully as %s.cfg\n", filename);
+}
+
+int load_labyrinth(Cell ***labyrinth, int *length, int *width, char *filename, char *player_name) {
+    char path[256];
+    sprintf(path, "storage/%s.cfg", filename);
+
+    FILE *file = fopen(path, "r");
+    if (file == NULL) {
+        printf("Error: Cannot open file %s\n", path);
+        return 0;
+    }
+
+    if (fscanf(file, "%d %d", length, width) != 2) {
+        printf("Error: Invalid file format\n");
+        fclose(file);
+        return 0;
+    }
+
+    fscanf(file, "%s", player_name);
+
+    *labyrinth = malloc(*length * sizeof(Cell *));
+    if (*labyrinth == NULL) {
+        printf("Error: Memory allocation failed\n");
+        fclose(file);
+        return 0;
+    }
+
+    for (int i = 0; i < *length; i++) {
+        (*labyrinth)[i] = malloc(*width * sizeof(Cell));
+        if ((*labyrinth)[i] == NULL) {
+            printf("Error: Memory allocation failed\n");
+            for (int j = 0; j < i; j++) {
+                free((*labyrinth)[j]);
+            }
+            free(*labyrinth);
+            fclose(file);
+            return 0;
+        }
+    }
+
+    char line[1024];
+    fgets(line, sizeof(line), file);
+
+    for (int i = 0; i < *length; i++) {
+        if (fgets(line, sizeof(line), file) == NULL) {
+            printf("Error: Incomplete file\n");
+            free_lab(*labyrinth, *length);
+            fclose(file);
+            return 0;
+        }
+
+        for (int j = 0; j < *width && j < strlen(line); j++) {
+            (*labyrinth)[i][j].cell_content = line[j];
+            (*labyrinth)[i][j].visited = 0;
+            (*labyrinth)[i][j].point = 0;
+        }
+    }
+
+    fclose(file);
+    printf("Labyrinth loaded successfully from %s.cfg\n", filename);
+    printf("Player: %s\n", player_name);
+    return 1;
 }

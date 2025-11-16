@@ -13,7 +13,9 @@ void open_lab(Cell ***labyrinth, int *length, int *width);
 
 void free_lab(Cell **labyrinth, int length);
 
-void load();
+void save_labyrinth(Cell **labyrinth, int length, int width, char *filename, char *player_name);
+
+int load_labyrinth(Cell ***labyrinth, int *length, int *width, char *filename, char *player_name);
 
 void play(Cell **labyrinth, int length, int width);
 
