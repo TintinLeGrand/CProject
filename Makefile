@@ -18,7 +18,16 @@ production: LDFLAGS += -s
 production: clean $(TARGET)
 
 $(TARGET): $(OBJECTS) | $(BIN_DIR)
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS) `sdl2-config --cflags --libs`
+
+// Fonction pour effacer l'écran de manière multiplateforme
+void clear_screen() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
