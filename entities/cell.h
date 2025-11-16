@@ -6,7 +6,7 @@
 #define PROJECT_CELL_H
 
 typedef enum cell_content {
-    WALL = '#', VOID = ' ', EXIT = '-', PLAYER = 'o', KEY = '*', CHEST = '+', TRAP = '~'
+    WALL = '#', VOID = ' ', EXIT = '-', PLAYER = 'o', KEY = '*', CHEST = '+', TRAP = '~', LOCKED_EXIT = 'F'
 } Cell_Content;
 
 typedef struct cell {
@@ -15,6 +15,5 @@ typedef struct cell {
     int point;
 } Cell;
 
-extern int vectors[4][2];
 
 #endif //PROJECT_CELL_H

@@ -1,15 +1,12 @@
-//
-// Created by Ethan Le Neindre on 10/10/2025.
-//
+#ifndef PLAYER_H
+#define PLAYER_H
 
-#ifndef PROJECT_USER_H
-#define PROJECT_USER_H
+typedef struct {
+    char name[50];
+    int score;
+    int has_key;
+    int moves;
+} Player;
 
-#include <time.h>
+#endif //PLAYER_H
 
-typedef struct user {
-    char pseudo[32];
-    time_t last_game;
-} User;
-
-#endif //PROJECT_USER_H

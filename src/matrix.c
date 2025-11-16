@@ -16,26 +16,21 @@ int vectors[4][2] = {
 };
 
 void init(Cell **labyrinth, int length, int width) {
-    // Fill with walls, a player and an exit
     for (int row = 0; row < length; row++) {
         for (int col = 0; col < width; col++) {
-            labyrinth[row][col].cell_content = (row == 0 && col == 1)
-                                                   ? PLAYER
-                                                   : (row == length - 1 && col == (width -1) - 1)
-                                                         ? EXIT
-                                                         : WALL;
+            labyrinth[row][col].cell_content = WALL;
         }
-        printf("\n");
     }
 
-    // Draw the void cells with unique ID
+    labyrinth[1][0].cell_content = PLAYER;
+    labyrinth[length - 2][width - 1].cell_content = EXIT;
+
     for (int row = 1; row < length; row += 2) {
         for (int col = 1; col < width; col += 2) {
             labyrinth[row][col].cell_content = VOID;
         }
     }
 
-    // Break walls while it remains IDs
     int col = 1 + (rand() % ((width - 2) / 2)) * 2;
     int row = 1 + (rand() % ((length - 2) / 2)) * 2;
     destroy(labyrinth, col, row, width - 1, length - 1);
