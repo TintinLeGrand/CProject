@@ -2,54 +2,85 @@
 // Created by Ethan Le Neindre on 12/11/2025.
 //
 
-#include <math.h>
-#include "fireworks.h"
-#include "cellEntity.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include "sdl_display.h"
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
+#include "fireworks.h"
+#include "cellEntity.h"
 
-typedef struct {
-    float x, y;
-    float vx, vy;
-    int r, g, b;
-    int lifetime;
-} Particle;
+// Fonction pour faire une pause multiplateforme
+void sleep_ms(int ms) {
+#ifdef _WIN32
+    Sleep(ms);
+#else
+    usleep(ms * 1000);
+#endif
+}
+
+// Fonction pour effacer l'écran de manière multiplateforme
+void clear_screen_fireworks() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
 
 void show_fireworks(Game *game, Cell **labyrinth, int height, int width) {
-    const int num_particles = 300;
-    Particle particles[num_particles];
-    srand(time(NULL));
+    const char* firework_frames[] = {
+        "       *       ",
+        "      ***      ",
+        "     *****     ",
+        "    *******    ",
+        "   *********   ",
+        "  ***********  ",
+        " ************* ",
+        "***************",
+        " ************* ",
+        "  ***********  ",
+        "   *********   ",
+        "    *******    ",
+        "     *****     ",
+        "      ***      ",
+        "       *       "
+    };
 
-    for (int i = 0; i < num_particles; i++) {
-        particles[i].x = 400;
-        particles[i].y = 300;
-        float angle = (rand() % 360) * 3.14159 / 180;
-        float speed = 2 + (rand() % 4);
-        particles[i].vx = cos(angle) * speed;
-        particles[i].vy = sin(angle) * speed;
-        particles[i].r = rand() % 256;
-        particles[i].g = rand() % 256;
-        particles[i].b = rand() % 256;
-        particles[i].lifetime = 60 + (rand() % 60);
-    }
+    int num_frames = sizeof(firework_frames) / sizeof(firework_frames[0]);
 
-    for (int frame = 0; frame < 180; frame++) {
-        draw_game(game, labyrinth, height, width);
+    printf("\n🎆 FÉLICITATIONS! VOUS AVEZ GAGNÉ! 🎆\n\n");
 
-        for (int i = 0; i < num_particles; i++) {
-            if (particles[i].lifetime > 0) {
-                particles[i].x += particles[i].vx;
-                particles[i].y += particles[i].vy;
-                particles[i].vy += 0.1; // Gravité
-                particles[i].lifetime--;
+    // Animation des feux d'artifice
+    for (int cycle = 0; cycle < 3; cycle++) {
+        for (int frame = 0; frame < num_frames; frame++) {
+            clear_screen_fireworks();
 
-                SDL_SetRenderDrawColor(game->renderer, particles[i].r, particles[i].g, particles[i].b, 255);
-                SDL_RenderDrawPoint(game->renderer, particles[i].x, particles[i].y);
-            }
+            printf("🎉 VICTOIRE! 🎉\n\n");
+
+            // Afficher plusieurs feux d'artifice
+            printf("        %s\n", firework_frames[frame]);
+            printf("   %s        %s\n",
+                   firework_frames[(frame + 5) % num_frames],
+                   firework_frames[(frame + 10) % num_frames]);
+            printf("        %s\n", firework_frames[(frame + 3) % num_frames]);
+
+            printf("\n🌟 Vous avez terminé le labyrinthe! 🌟\n");
+            printf("✨ Bien joué! ✨\n");
+
+            sleep_ms(200);
         }
-        SDL_RenderPresent(game->renderer);
-        SDL_Delay(16);
     }
+
+    // Affichage final
+    clear_screen_fireworks();
+    printf("🏆 GAME COMPLETED! 🏆\n");
+    printf("═══════════════════════\n");
+    printf("Merci d'avoir joué!\n");
+    printf("Appuyez sur Entrée pour continuer...");
+    getchar();
 }
 

@@ -5,16 +5,14 @@
 #ifndef CPROJECT_GAME_ENTITY_H
 #define CPROJECT_GAME_ENTITY_H
 
-#include <SDL2/SDL.h>
-#include <SDL_render.h>
-#include <SDL_video.h>
-
 #include "cellEntity.h"
 
 typedef struct Game {
     Cell **labyrinth;
-    SDL_Window *window;
-    SDL_Renderer *renderer;
+    int height;
+    int width;
+    int player_x;
+    int player_y;
     int finished;
 } Game;
 

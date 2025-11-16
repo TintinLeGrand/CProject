@@ -4,16 +4,57 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <SDL2/SDL.h>
-#include <SDL_events.h>
+#include <conio.h> // Pour kbhit() et getch() sur Windows
+#ifdef __linux__
+#include <termios.h>
+#include <unistd.h>
+#include <fcntl.h>
+#endif
 
 #include "game.h"
 #include "matrix.h"
 #include "cellEntity.h"
 #include "gameEntity.h"
 #include "fireworks.h"
-#include "sdl_display.h"
+#include "terminal_display.h"
 
+// Fonction pour effacer l'écran de manière multiplateforme
+void clear_screen() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+// Fonction pour afficher le labyrinthe en terminal
+void display_labyrinth(Cell **labyrinth, int height, int width) {
+    clear_screen();
+    printf("=== LABYRINTH GAME ===\n");
+    printf("Utilisez ZQSD pour vous déplacer, 'x' pour quitter\n\n");
+
+    for (int i = 0; i < height; i++) {
+        for (int j = 0; j < width; j++) {
+            switch (labyrinth[i][j].cell_content) {
+                case WALL:
+                    printf("█");
+                    break;
+                case PLAYER:
+                    printf("@");
+                    break;
+                case EXIT:
+                    printf("E");
+                    break;
+                case VOID:
+                default:
+                    printf(" ");
+                    break;
+            }
+        }
+        printf("\n");
+    }
+    printf("\nLégende: @ = Joueur, E = Sortie, █ = Mur\n");
+}
 void launcher() {
     printf("Launcher started!\n");
     fflush(stdout);
@@ -84,11 +125,11 @@ void free_lab(Cell **labyrinth, int height)
 
 void play(Cell **labyrinth, int height, int width)
 {
-    SDL_Event event;
     Game game = {
-        .window = NULL,
-        .renderer = NULL,
-        .finished = 0,
+        .labyrinth = labyrinth,
+        .height = height,
+        .width = width,
+        .finished = 0
     };
 
     // Trouver la position initiale du joueur
@@ -104,63 +145,78 @@ void play(Cell **labyrinth, int height, int width)
         if (player_i != -1) break;
     }
 
-    init_sdl(&game);
+    game.player_x = player_j;
+    game.player_y = player_i;
+
     int game_won = 0;
+    char input;
 
-    while (game.finished != 1) {
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_QUIT) {
+    while (!game.finished) {
+        // Afficher le labyrinthe
+        display_labyrinth(labyrinth, height, width);
+
+        // Lire l'entrée utilisateur
+        printf("Votre mouvement (z/q/s/d/x pour quitter): ");
+        scanf(" %c", &input);
+
+        int next_i = player_i;
+        int next_j = player_j;
+
+        switch(input) {
+            case 'z': case 'Z': // Haut
+                next_i--;
+                break;
+            case 's': case 'S': // Bas
+                next_i++;
+                break;
+            case 'q': case 'Q': // Gauche
+                next_j--;
+                break;
+            case 'd': case 'D': // Droite
+                next_j++;
+                break;
+            case 'x': case 'X': // Quitter
                 game.finished = 1;
-            } else if (event.type == SDL_KEYDOWN) {
-                int next_i = player_i;
-                int next_j = player_j;
-
-                switch(event.key.keysym.sym) {
-                    case SDLK_z: // Z
-                        next_i--;
-                        break;
-                    case SDLK_s: // S
-                        next_i++;
-                        break;
-                    case SDLK_q: // Q
-                        next_j--;
-                        break;
-                    case SDLK_d: // D
-                        next_j++;
-                        break;
-                    case SDLK_ESCAPE:
-                        game.finished = 1;
-                        break;
-                }
-
-                if (next_i >= 0 && next_i < height && next_j >= 0 && next_j < width && labyrinth[next_i][next_j].cell_content != WALL) {
-                    if (labyrinth[next_i][next_j].cell_content == EXIT) {
-                        game_won = 1;
-                        game.finished = 1;
-                    }
-
-                    labyrinth[player_i][player_j].cell_content = VOID;
-                    player_i = next_i;
-                    player_j = next_j;
-                    labyrinth[player_i][player_j].cell_content = PLAYER;
-                }
-            }
+                break;
+            default:
+                continue; // Mouvement invalide, recommencer
         }
 
-        draw_game(&game, labyrinth, height, width);
+        // Vérifier si le mouvement est valide
+        if (next_i >= 0 && next_i < height && next_j >= 0 && next_j < width &&
+            labyrinth[next_i][next_j].cell_content != WALL) {
+
+            // Vérifier si on a atteint la sortie
+            if (labyrinth[next_i][next_j].cell_content == EXIT) {
+                game_won = 1;
+                game.finished = 1;
+            }
+
+            // Déplacer le joueur
+            labyrinth[player_i][player_j].cell_content = VOID;
+            player_i = next_i;
+            player_j = next_j;
+            labyrinth[player_i][player_j].cell_content = PLAYER;
+
+            game.player_x = player_j;
+            game.player_y = player_i;
+        } else if (input != 'x' && input != 'X') {
+            printf("Mouvement invalide! Appuyez sur Entrée pour continuer...");
+            getchar(); // Consommer le \n restant
+            getchar(); // Attendre l'entrée utilisateur
+        }
     }
 
     if (game_won) {
+        clear_screen();
+        printf("🎉 FÉLICITATIONS! Vous avez trouvé la sortie! 🎉\n");
         show_fireworks(&game, labyrinth, height, width);
+    } else {
+        printf("Merci d'avoir joué!\n");
     }
-
-    // Nettoyage SDL
-    SDL_DestroyRenderer(game.renderer);
-    SDL_DestroyWindow(game.window);
-    SDL_Quit();
 }
 
 void contact()
 {
-    // TODO
+    printf("Contactez le développeur à: ethan.leneindre@example.com\n");
 }
