@@ -39,15 +39,13 @@ $(BUILD_DIR)/win/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)/win
 
 # Création des répertoires
 $(BIN_DIR):
-	@if not exist bin mkdir bin
+	mkdir -p $(BIN_DIR)
 
 $(BUILD_DIR)/linux:
-	@if not exist build mkdir build
-	@if not exist build\linux mkdir build\linux
+	mkdir -p $(BUILD_DIR)/linux
 
 $(BUILD_DIR)/win:
-	@if not exist build mkdir build
-	@if not exist build\win mkdir build\win
+	mkdir -p $(BUILD_DIR)/win
 
 clean:
 	@echo "Nettoyage des fichiers de build..."
